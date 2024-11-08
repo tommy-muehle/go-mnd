@@ -1,3 +1,3 @@
 package checks
 
-const reportMsg = "Magic number: %v, in <%s> detected"
+const reportMsg = "Magic number: %v, in <%s> detected!"

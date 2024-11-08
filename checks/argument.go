@@ -3,6 +3,7 @@ package checks
 import (
 	"go/ast"
 	"go/token"
+	"math"
 	"strconv"
 	"sync"
 
@@ -121,5 +122,15 @@ func (a *ArgumentAnalyzer) checkBinaryExpr(expr *ast.BinaryExpr) {
 }
 
 func (a *ArgumentAnalyzer) isMagicNumber(l *ast.BasicLit) bool {
-	return (l.Kind == token.FLOAT || l.Kind == token.INT) && !a.config.IsIgnoredNumber(l.Value)
+	if a.config.IsIgnoredNumber(l.Value) {
+		return false
+	}
+
+	if l.Kind == token.FLOAT {
+		// Check if the float is a whole number that could get implicitly truncated to an integer.
+		floatVal, _ := strconv.ParseFloat(l.Value, 64)
+		return math.Mod(floatVal, 1) == 0
+	}
+
+	return false
 }
