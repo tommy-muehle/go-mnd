@@ -68,11 +68,9 @@ func (a *ArgumentAnalyzer) checkCallExpr(expr *ast.CallExpr) {
 
 	switch f := expr.Fun.(type) {
 	case *ast.SelectorExpr:
-		switch prefix := f.X.(type) {
-		case *ast.Ident:
-			if a.config.IsIgnoredFunction(prefix.Name + "." + f.Sel.Name) {
-				return
-			}
+		fullName := buildSelectorName(f)
+		if a.config.IsIgnoredFunction(fullName) {
+			return
 		}
 	case *ast.Ident:
 		if a.config.IsIgnoredFunction(f.Name) {
@@ -122,4 +120,16 @@ func (a *ArgumentAnalyzer) checkBinaryExpr(expr *ast.BinaryExpr) {
 
 func (a *ArgumentAnalyzer) isMagicNumber(l *ast.BasicLit) bool {
 	return (l.Kind == token.FLOAT || l.Kind == token.INT) && !a.config.IsIgnoredNumber(l.Value)
+}
+
+// buildSelectorName recursively builds the full selector name for nested selectors
+func buildSelectorName(sel *ast.SelectorExpr) string {
+	switch x := sel.X.(type) {
+	case *ast.Ident:
+		return x.Name + "." + sel.Sel.Name
+	case *ast.SelectorExpr:
+		return buildSelectorName(x) + "." + sel.Sel.Name
+	default:
+		return sel.Sel.Name
+	}
 }
