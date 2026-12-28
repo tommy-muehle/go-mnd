@@ -25,3 +25,11 @@ func example2() {
 	if x < 0.0 {
 	}
 }
+
+func withInitializer() {
+	if got, want := 2, 4; got*2 != want { // want "Magic number: 2" "Magic number: 4"
+	}
+
+	if a, b := 0, 1; a < b {
+	}
+}
