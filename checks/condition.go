@@ -30,23 +30,22 @@ func (a *ConditionAnalyzer) NodeFilter() []ast.Node {
 }
 
 func (a *ConditionAnalyzer) Check(n ast.Node) {
-	expr, ok := n.(*ast.IfStmt).Cond.(*ast.BinaryExpr)
-	if !ok {
-		return
-	}
-
-	switch x := expr.X.(type) {
-	case *ast.BasicLit:
-		if a.isMagicNumber(x) {
-			a.pass.Reportf(x.Pos(), reportMsg, x.Value, ConditionCheck)
+	stmt := n.(*ast.IfStmt)
+	if init, ok := stmt.Init.(*ast.AssignStmt); ok {
+		for _, rhs := range init.Rhs {
+			a.checkLiteral(rhs)
 		}
 	}
 
-	switch y := expr.Y.(type) {
-	case *ast.BasicLit:
-		if a.isMagicNumber(y) {
-			a.pass.Reportf(y.Pos(), reportMsg, y.Value, ConditionCheck)
-		}
+	if expr, ok := stmt.Cond.(*ast.BinaryExpr); ok {
+		a.checkLiteral(expr.X)
+		a.checkLiteral(expr.Y)
+	}
+}
+
+func (a *ConditionAnalyzer) checkLiteral(expr ast.Expr) {
+	if lit, ok := expr.(*ast.BasicLit); ok && a.isMagicNumber(lit) {
+		a.pass.Reportf(lit.Pos(), reportMsg, lit.Value, ConditionCheck)
 	}
 }
 
